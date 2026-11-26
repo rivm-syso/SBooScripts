@@ -18,10 +18,9 @@ knitr::opts_chunk$set(
 library(tidyverse)
 ```
 
-**To fix**
-- Running for molecular species doesnt work
-- in World$kaas, in the new version fromSubcompart is named from.Subcompart. Should be changed back to the old naming. 
-
+**To fix** - Running for molecular species doesnt work - in World\$kaas,
+in the new version fromSubcompart is named from.Subcompart. Should be
+changed back to the old naming.
 
 # Setup for comparison
 
@@ -168,11 +167,13 @@ for(substance in selected_substances){
 ```
 
 ## Compare scales, compartments and species present
-Because of the new implementation of the states and species, we will first check
-if the same scale-species-compartment combinations are present in the new version
-as in the old version. 
+
+Because of the new implementation of the states and species, we will
+first check if the same scale-species-compartment combinations are
+present in the new version as in the old version.
 
 ### Check number of rows
+
 ```{R}
 # Check the length of the dataframes 
 nrow(current_kaas)
@@ -225,9 +226,9 @@ other_kaas_no_NA <- other_kaas |>
 
 ### Missing states
 
-The code below shows that the only missing processes in the new implementation of
-SBoo are processes that should not be in the matrix anyways; the Unbound processes
-for particulate species. 
+The code below shows that the only missing processes in the new
+implementation of SBoo are processes that should not be in the matrix
+anyways; the Unbound processes for particulate species.
 
 ```{R}
 common_cols <- setdiff(intersect(colnames(current_kaas), colnames(other_kaas)), "k")
@@ -245,9 +246,9 @@ missing_states <- check_states |>
 ```
 
 ## Compare rate constants, k's.
-The code below shows there are no changes between the two versions of SBoo, 
-which is what we would expect. Just to be sure we will check the differences in
-steady state masses in the next chunk.
+
+These are the differences in rate constants between the two versions of
+SBoo:
 
 ```{R Calculate the differences between ks, results ="hide", echo=TRUE, message=FALSE, warning=FALSE}
 common_cols <- setdiff(intersect(colnames(current_kaas), colnames(other_kaas)), "k")
@@ -273,17 +274,98 @@ changed_kaas <- changed_kaas_all |>
 unique(changed_kaas$process)
 ```
 
-# Compare the remove global scenario 
-In the dplyr version of SBoo, the method of defining specific scenarios (changing scales, subcompartments, species) 
-has changed. Below we will show how this is done for the scenario that was used by Saadi et al. (2027). 
-In this scenario, the global scale is removed and the deepocean compartment is introduced at the Regional and
-Continental scales. 
+```{R}
+difference_table <- changed_kaas_all |>
+  select(
+    process,
+    full_name,  
+    k_Old,
+    k_New,
+    diff,
+    rel_diff
+  )
+
+head(difference_table)
+```
+
+Trying to figure out why there are 135k rows. It may be because some
+colnames differ slightly between current_kaas and other_kaas, so it
+merges on only 3 columns.
+
+```{r}
+nrow(changed_kaas_all)
+nrow(changed_kaas)
+```
+
+```{R}
+nrow(current_kaas)
+nrow(other_kaas)
+nrow(kaas_comparison)
+nrow(changed_kaas_all)
+nrow(changed_kaas)
+
+common_cols
+length(common_cols)
+
+colnames(current_kaas)
+colnames(other_kaas)
+```
+
+Making the colnames the same
+
+```{R}
+names(other_kaas)[names(other_kaas) == "from.SubCompart"] <- "fromSubCompart"
+names(other_kaas)[names(other_kaas) == "to.SubCompart"]   <- "toSubCompart"
+names(other_kaas)[names(other_kaas) == "from.Scale"]      <- "fromScale"
+names(other_kaas)[names(other_kaas) == "to.Scale"]        <- "toScale"
+names(other_kaas)[names(other_kaas) == "from.Species"]    <- "fromSpecies"
+names(other_kaas)[names(other_kaas) == "to.Species"]      <- "toSpecies"
+
+colnames(current_kaas)
+colnames(other_kaas)
+```
+
+```{R}
+by_cols <- c(
+  "process",
+  "fromScale",
+  "fromSubCompart",
+  "fromSpecies",
+  "toScale",
+  "toSubCompart",
+  "toSpecies",
+  "Substance",
+  "ChemClass"
+)
+
+kaas_comparison <- merge(
+  other_kaas,
+  current_kaas,
+  by = by_cols,
+  suffixes = c("_Old", "_New")
+)
+```
+
+```{R}
+knitr::kable(changed_kaas)
+```
+
+1464 differences found between the two versions.
+
+# Compare the remove global scenario
+
+In the dplyr version of SBoo, the method of defining specific scenarios
+(changing scales, subcompartments, species) has changed. Below we will
+show how this is done for the scenario that was used by Saadi et al.
+(2027). In this scenario, the global scale is removed and the deepocean
+compartment is introduced at the Regional and Continental scales.
 
 ## Step 1: Change the StateRules.csv
-The StateRules.csv can be found in SBooScripts/data, and contains any exceptions
-that SBoo has to take into account regarding scales, subcomparts and species. There
-are 3 rules in this file that are used for the default World, and we will alter this 
-file to fit our scenario. 
+
+The StateRules.csv can be found in SBooScripts/data, and contains any
+exceptions that SBoo has to take into account regarding scales,
+subcomparts and species. There are 3 rules in this file that are used
+for the default World, and we will alter this file to fit our scenario.
 
 ```{R}
 setwd("../../SBtest/SBooScripts")
@@ -313,5 +395,3 @@ staterules <- staterules |>
     Scale == "Tropic,Arctic,Moderate" ~ "agriculturalsoil,othersoil,river,lake,freshwatersediment,lakesediment" 
   ))
 ```
-
-
