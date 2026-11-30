@@ -93,54 +93,88 @@ use_scenario_data = FALSE
 SBInstallFolder <- "SimpleBox/SBtest" 
 ```
 
+## Use code below later, when an issue has been fixed
+
 ```{R}
-source("baseScripts/csv_to_json.R")
+source("baseScripts/initWorldNew.R")
+
+selected_substances <- c("microplastic", "nAg_10nm", "default substance")
 
 # Calculate the kaas 
 other_kaas <- data.frame()
 
-substances <- read.csv("data/Substances.csv") |>
-  filter(ChemClass == "particle" | Substance == "default substance")
-
-selected_substances = c("microplastic", "nAg_10nm", "nZnO", "default substance")
-
-substances <- substances |>
-  filter(Substance %in% selected_substances)
-  
-for(substance in substances$Substance){
-  type = substances |>
-    filter(Substance == substance) |>
-    pull(ChemClass)
-  
-  if(type != "particle"){
-    type = "molecule"
-  }
-  
-  csv_to_json(substance_name  = substance, 
-            data_path = "data", 
-            type = type) 
-}
-
-substance_jsons <- list.files("data/custom_jsons")
-
-file = substance_jsons[3]
-for(file in substance_jsons){
-  devtools::load_all("../SBoo/")
-  SBooDataLocation = "data"
-  #World <- sboo::SBcore$new(SBooDataLocation, SuBmode = file.path("custom_jsons", file), debugR = F)
-  
-  World <- sboo::SBcore$new(SBooDataLocation, SuBmode = "substance_data_nano.json", debugR = F)
-  
-  AllF <- ls("package:sboo") %>% sapply(FUN = get)
-  
-  World$UpdateKaas()
-  
-  substance_name <- sub("^substance_data_(.*)\\.json$", "\\1", file)
+for(substance_name in selected_substances){
+  World <- initWorld(substance = substance_name)
 
   other_kaas <- rbind(other_kaas,  World$kaas |>
-    mutate(Substance = substance_name,
-           ChemClass = World$fetchData("ChemClass")))
+                        mutate(Substance = substance_name,
+                               ChemClass = World$fetchData("ChemClass")))
 }
+```
+
+
+## Temporary comparison code
+```{R}
+
+source("baseScripts/initWorldNew.R")
+
+selected_substances <- c("default substance")
+
+# Calculate the kaas 
+other_kaas <- data.frame()
+
+for(substance_name in selected_substances){
+  World <- initWorld(substance = substance_name)
+
+  other_kaas <- rbind(other_kaas,  World$kaas |>
+                        mutate(Substance = substance_name,
+                               ChemClass = World$fetchData("ChemClass")))
+}
+
+# source("baseScripts/csv_to_json.R")
+# substances <- read.csv("data/Substances.csv") |>
+#   filter(ChemClass == "particle" | Substance == "default substance")
+# 
+# selected_substances = c("microplastic", "nAg_10nm", "default substance")
+# 
+# substances <- substances |>
+#   filter(Substance %in% selected_substances)
+#   
+# for(substance in substances$Substance){
+#   type = substances |>
+#     filter(Substance == substance) |>
+#     pull(ChemClass)
+#   
+#   if(type != "particle"){
+#     type = "molecule"
+#   }
+#   
+#   csv_to_json(substance_name  = substance, 
+#             data_path = "data", 
+#             type = type) 
+# }
+# 
+# substance_jsons <- list.files("data/custom_jsons")
+# 
+# file = substance_jsons[3]
+# for(file in substance_jsons){
+#   devtools::load_all("../SBoo/")
+#   SBooDataLocation = "data"
+#   World <- sboo::SBcore$new(SBooDataLocation, SuBmode = file.path("custom_jsons", file), debugR = F)
+#   
+#   #World <- sboo::SBcore$new(SBooDataLocation, SuBmode = "substance_data_nano.json", debugR = F)
+#   
+#   AllF <- ls("package:sboo") %>% sapply(FUN = get)
+#   
+#   World$UpdateKaas()
+#   
+#   substance_name <- sub("^substance_data_(.*)\\.json$", "\\1", file)
+# 
+#   other_kaas <- rbind(other_kaas,  World$kaas |>
+#     mutate(Substance = substance_name,
+#            ChemClass = World$fetchData("ChemClass")))
+# }
+
 ```
 
 ## Calculate for most recently published version
@@ -381,7 +415,6 @@ staterules <- staterules |>
   mutate(SubCompart = case_when(
     Scale == "Tropic,Arctic,Moderate" ~ "naturalsoil,agriculturalsoil,othersoil,river," 
   ))
-
 ```
 
 ```{R}
