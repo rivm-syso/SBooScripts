@@ -96,20 +96,20 @@ SBInstallFolder <- "SimpleBox/SBtest"
 ## Use code below later, when an issue has been fixed
 
 ```{R}
-source("baseScripts/initWorldNew.R")
-
-selected_substances <- c("microplastic", "nAg_10nm", "default substance")
-
-# Calculate the kaas 
-other_kaas <- data.frame()
-
-for(substance_name in selected_substances){
-  World <- initWorld(substance = substance_name)
-
-  other_kaas <- rbind(other_kaas,  World$kaas |>
-                        mutate(Substance = substance_name,
-                               ChemClass = World$fetchData("ChemClass")))
-}
+# source("baseScripts/initWorldNew.R")
+# 
+# selected_substances <- c("microplastic", "nAg_10nm", "default substance")
+# 
+# # Calculate the kaas 
+# other_kaas <- data.frame()
+# 
+# for(substance_name in selected_substances){
+#   World <- initWorld(substance = substance_name)
+# 
+#   other_kaas <- rbind(other_kaas,  World$kaas |>
+#                         mutate(Substance = substance_name,
+#                                ChemClass = World$fetchData("ChemClass")))
+# }
 ```
 
 
@@ -215,7 +215,7 @@ nrow(other_kaas)
 
 # Check compartments present at scales 
 other_scale_compartments <- other_kaas |>
-  select(from.SubCompart, to.SubCompart, from.Scale, to.Scale) |>
+  select(from.SubCompart, to.SubCompart, from.Scale, to.Scale, process) |>
   rename(fromSubCompart = from.SubCompart,
          toSubCompart = to.SubCompart, 
          fromScale = from.Scale, 
@@ -223,10 +223,10 @@ other_scale_compartments <- other_kaas |>
   distinct()
 
 current_scale_compartments <- current_kaas |>
-  select(fromSubCompart, toSubCompart, fromScale, toScale) |>
+  select(fromSubCompart, toSubCompart, fromScale, toScale, process) |>
   distinct()
 
-by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale")
+by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale", "process")
 
 only_in_other <- other_scale_compartments %>%
   anti_join(current_scale_compartments, by = by_cols)
@@ -235,9 +235,9 @@ only_in_current <- current_scale_compartments %>%
   anti_join(other_scale_compartments, by = by_cols)
 
 # There are differences. Fix states and see which differences remain
+knitr::kable(only_in_current)
 
-
-
+knitr::kable(only_in_other)
 
 
 
@@ -247,8 +247,6 @@ current_kaas_no_0 <- current_kaas |>
 
 other_kaas_no_0 <- other_kaas |>
   filter(k != 0)
-
-# When all zeros are removed, we have the same number of rows in both dataframes. This means there were 0s in the current version that could have been removed. This difference should not have yielded different results. 
 
 # Now check for NAs: 
 current_kaas_no_NA <- current_kaas |>
