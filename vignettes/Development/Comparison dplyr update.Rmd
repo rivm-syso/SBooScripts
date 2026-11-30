@@ -115,7 +115,6 @@ SBInstallFolder <- "SimpleBox/SBtest"
 
 ## Temporary comparison code
 ```{R}
-
 source("baseScripts/initWorldNew.R")
 
 selected_substances <- c("default substance")
@@ -375,7 +374,15 @@ kaas_comparison <- merge(
   current_kaas,
   by = by_cols,
   suffixes = c("_Old", "_New")
-)
+) |>
+  filter(k_Old != k_New)
+
+kaas_comparison_full <- other_kaas |>
+  full_join(current_kaas, by = by_cols, suffix = c("_Old", "_New")) 
+
+kaas_different <- kaas_comparison_full 
+  
+  
 ```
 
 ```{R}
