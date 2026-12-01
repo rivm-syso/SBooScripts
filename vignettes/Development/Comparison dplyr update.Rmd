@@ -93,87 +93,54 @@ use_scenario_data = FALSE
 SBInstallFolder <- "SimpleBox/SBtest" 
 ```
 
-## Use code below later, when an issue has been fixed
-
 ```{R}
-# source("baseScripts/initWorldNew.R")
-# 
-# selected_substances <- c("microplastic", "nAg_10nm", "default substance")
-# 
-# # Calculate the kaas 
-# other_kaas <- data.frame()
-# 
-# for(substance_name in selected_substances){
-#   World <- initWorld(substance = substance_name)
-# 
-#   other_kaas <- rbind(other_kaas,  World$kaas |>
-#                         mutate(Substance = substance_name,
-#                                ChemClass = World$fetchData("ChemClass")))
-# }
-```
-
-
-## Temporary comparison code
-```{R}
-source("baseScripts/initWorldNew.R")
-
-selected_substances <- c("default substance")
+source("baseScripts/csv_to_json.R")
 
 # Calculate the kaas 
 other_kaas <- data.frame()
 
-for(substance_name in selected_substances){
-  World <- initWorld(substance = substance_name)
+substances <- read.csv("data/Substances.csv") |>
+  filter(ChemClass == "particle" | Substance == "default substance")
 
-  other_kaas <- rbind(other_kaas,  World$kaas |>
-                        mutate(Substance = substance_name,
-                               ChemClass = World$fetchData("ChemClass")))
+selected_substances = c("microplastic", "nAg_10nm", "nZnO", "default substance")
+
+substances <- substances |>
+  filter(Substance %in% selected_substances)
+  
+for(substance in substances$Substance){
+  type = substances |>
+    filter(Substance == substance) |>
+    pull(ChemClass)
+  
+  if(type != "particle"){
+    type = "molecule"
+  }
+  
+  csv_to_json(substance_name  = substance, 
+            data_path = "data", 
+            type = type) 
 }
 
-# source("baseScripts/csv_to_json.R")
-# substances <- read.csv("data/Substances.csv") |>
-#   filter(ChemClass == "particle" | Substance == "default substance")
-# 
-# selected_substances = c("microplastic", "nAg_10nm", "default substance")
-# 
-# substances <- substances |>
-#   filter(Substance %in% selected_substances)
-#   
-# for(substance in substances$Substance){
-#   type = substances |>
-#     filter(Substance == substance) |>
-#     pull(ChemClass)
-#   
-#   if(type != "particle"){
-#     type = "molecule"
-#   }
-#   
-#   csv_to_json(substance_name  = substance, 
-#             data_path = "data", 
-#             type = type) 
-# }
-# 
-# substance_jsons <- list.files("data/custom_jsons")
-# 
-# file = substance_jsons[3]
-# for(file in substance_jsons){
-#   devtools::load_all("../SBoo/")
-#   SBooDataLocation = "data"
-#   World <- sboo::SBcore$new(SBooDataLocation, SuBmode = file.path("custom_jsons", file), debugR = F)
-#   
-#   #World <- sboo::SBcore$new(SBooDataLocation, SuBmode = "substance_data_nano.json", debugR = F)
-#   
-#   AllF <- ls("package:sboo") %>% sapply(FUN = get)
-#   
-#   World$UpdateKaas()
-#   
-#   substance_name <- sub("^substance_data_(.*)\\.json$", "\\1", file)
-# 
-#   other_kaas <- rbind(other_kaas,  World$kaas |>
-#     mutate(Substance = substance_name,
-#            ChemClass = World$fetchData("ChemClass")))
-# }
+substance_jsons <- list.files("data/custom_jsons")
 
+file = substance_jsons[3]
+for(file in substance_jsons){
+  devtools::load_all("../SBoo/")
+  SBooDataLocation = "data"
+  #World <- sboo::SBcore$new(SBooDataLocation, SuBmode = file.path("custom_jsons", file), debugR = F)
+  
+  World <- sboo::SBcore$new(SBooDataLocation, SuBmode = "substance_data_nano.json", debugR = F)
+  
+  AllF <- ls("package:sboo") %>% sapply(FUN = get)
+  
+  World$UpdateKaas()
+  
+  substance_name <- sub("^substance_data_(.*)\\.json$", "\\1", file)
+
+  other_kaas <- rbind(other_kaas,  World$kaas |>
+    mutate(Substance = substance_name,
+           ChemClass = World$fetchData("ChemClass")))
+}
 ```
 
 ## Calculate for most recently published version
@@ -214,7 +181,7 @@ nrow(other_kaas)
 
 # Check compartments present at scales 
 other_scale_compartments <- other_kaas |>
-  select(from.SubCompart, to.SubCompart, from.Scale, to.Scale, process) |>
+  select(from.SubCompart, to.SubCompart, from.Scale, to.Scale) |>
   rename(fromSubCompart = from.SubCompart,
          toSubCompart = to.SubCompart, 
          fromScale = from.Scale, 
@@ -222,10 +189,10 @@ other_scale_compartments <- other_kaas |>
   distinct()
 
 current_scale_compartments <- current_kaas |>
-  select(fromSubCompart, toSubCompart, fromScale, toScale, process) |>
+  select(fromSubCompart, toSubCompart, fromScale, toScale) |>
   distinct()
 
-by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale", "process")
+by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale")
 
 only_in_other <- other_scale_compartments %>%
   anti_join(current_scale_compartments, by = by_cols)
@@ -234,9 +201,9 @@ only_in_current <- current_scale_compartments %>%
   anti_join(other_scale_compartments, by = by_cols)
 
 # There are differences. Fix states and see which differences remain
-knitr::kable(only_in_current)
 
-knitr::kable(only_in_other)
+
+
 
 
 
@@ -246,6 +213,8 @@ current_kaas_no_0 <- current_kaas |>
 
 other_kaas_no_0 <- other_kaas |>
   filter(k != 0)
+
+# When all zeros are removed, we have the same number of rows in both dataframes. This means there were 0s in the current version that could have been removed. This difference should not have yielded different results. 
 
 # Now check for NAs: 
 current_kaas_no_NA <- current_kaas |>
@@ -366,7 +335,7 @@ by_cols <- c(
   "toSubCompart",
   "toSpecies",
   "Substance",
-  "ChemClass"
+  "ChemClass",
 )
 
 kaas_comparison <- merge(
@@ -374,19 +343,12 @@ kaas_comparison <- merge(
   current_kaas,
   by = by_cols,
   suffixes = c("_Old", "_New")
-) |>
-  filter(k_Old != k_New)
-
-kaas_comparison_full <- other_kaas |>
-  full_join(current_kaas, by = by_cols, suffix = c("_Old", "_New")) 
-
-kaas_different <- kaas_comparison_full 
-  
-  
+)
 ```
 
 ```{R}
 knitr::kable(changed_kaas)
+
 ```
 
 1464 differences found between the two versions.
@@ -420,6 +382,7 @@ staterules <- staterules |>
   mutate(SubCompart = case_when(
     Scale == "Tropic,Arctic,Moderate" ~ "naturalsoil,agriculturalsoil,othersoil,river," 
   ))
+
 ```
 
 ```{R}
