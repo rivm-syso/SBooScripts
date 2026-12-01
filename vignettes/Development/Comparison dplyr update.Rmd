@@ -95,6 +95,8 @@ SBInstallFolder <- "SimpleBox/SBtest"
 
 ## Use code below later, when an issue has been fixed
 
+"default_substance" means chemical substance
+
 ```{R}
 # source("baseScripts/initWorldNew.R")
 # 
@@ -112,8 +114,10 @@ SBInstallFolder <- "SimpleBox/SBtest"
 # }
 ```
 
-
 ## Temporary comparison code
+
+It shows 212 observations in other_kaas
+
 ```{R}
 source("baseScripts/initWorldNew.R")
 
@@ -207,6 +211,9 @@ present in the new version as in the old version.
 
 ### Check number of rows
 
+Current_kaas has 209 rows, other_kaas has 212 rows.
+There are 16 obs only in current and 7 obs only in other. 
+
 ```{R}
 # Check the length of the dataframes 
 nrow(current_kaas)
@@ -239,8 +246,7 @@ knitr::kable(only_in_current)
 knitr::kable(only_in_other)
 
 
-
-# There are 210 rows less in the other_kaas dataframe. 
+# There are 3 rows more in the other_kaas dataframe. 
 current_kaas_no_0 <- current_kaas |>
   filter(k != 0) 
 
@@ -253,6 +259,29 @@ current_kaas_no_NA <- current_kaas |>
 
 other_kaas_no_NA <- other_kaas |>
   filter(!is.na(k))
+
+# 205 rows appear in both current and other. 4 are only in current, 7 are only in other.
+
+library(dplyr)
+
+by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale", "process")
+
+common <- current_kaas |>
+  select(fromSubCompart, toSubCompart, fromScale, toScale, process, k_current = k) |>
+  inner_join(
+    other_kaas |>
+      select(from.SubCompart, to.SubCompart, from.Scale, to.Scale, process, k_other = k) |>
+      rename(
+        fromSubCompart = from.SubCompart,
+        toSubCompart   = to.SubCompart,
+        fromScale      = from.Scale,
+        toScale        = to.Scale
+      ),
+    by = by_cols
+  ) |>
+  mutate(delta_k = k_current - k_other)
+
+
 ```
 
 ### Missing states
@@ -278,10 +307,15 @@ missing_states <- check_states |>
 
 ## Compare rate constants, k's.
 
-These are the differences in rate constants between the two versions of
-SBoo:
+52 differences found in rate constants between the two versions of SBoo when filtered on chemical substances. 
+34 have a difference of > 0.1% 
+Note: Unfixed difference in rows, so this is only based on the rows in common.
+
 
 ```{R Calculate the differences between ks, results ="hide", echo=TRUE, message=FALSE, warning=FALSE}
+other_kaas_def <- other_kaas   %>% filter(Substance == "default substance")
+current_kaas_def <- current_kaas %>% filter(Substance == "default substance")
+
 common_cols <- setdiff(intersect(colnames(current_kaas), colnames(other_kaas)), "k")
 
 kaas_comparison <- merge(other_kaas, current_kaas, by=common_cols, suffixes = c("_Old", "_New"))
