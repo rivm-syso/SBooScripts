@@ -8,11 +8,12 @@
 # 
 # SB$UpdateKaas()
 
-initWorld <- function(substance   = "default substance",
-                      SBooDataLocation = "data",
-                      default_type     = "molecule") {
+initWorld <- function(substance   = "nAg_10nm",
+                      SBooDataLocation = "data") {
   
   source("baseScripts/csv_to_json.R")
+  
+  message("Initializing World for ", substance)
   
   # Read substances table
   substances <- read.csv(file.path(SBooDataLocation, "Substances.csv"))
@@ -31,10 +32,19 @@ initWorld <- function(substance   = "default substance",
   type <- if (chem_class == "particle") {
     "particle"
   } else {
-    default_type
+    "molecule"
   }
   
-  # Filename voor JSON
+  # Select a set of default values based on chemclass
+  if(chem_class == "particle"){
+    defaults <- jsonlite::read_json(paste0(SBooDataLocation, "/default_values/defaults_particles.json"))
+  } else if(chem_class == "metal"){
+    defaults <- jsonlite::read_json(paste0(SBooDataLocation, "/default_values/defaults_metal.json"))
+  } else {
+    defaults <- jsonlite::read_json(paste0(SBooDataLocation, "/default_values/defaults_molecular.json"))
+  }
+  
+  #Filename for JSON
   json_file_name <- paste0("substance_data_", substance, ".json")
   json_folder    <- file.path(SBooDataLocation, "custom_jsons")
   json_file_path <- file.path(json_folder, json_file_name)
@@ -45,17 +55,18 @@ initWorld <- function(substance   = "default substance",
   }
   
   # Check if JSON exists for substance
-  if (file.exists(json_file_path)) {
-    message("JSON for ", substance, " already exists: ", json_file_path)
-  } else {
+#  if (file.exists(json_file_path)) {
+#    message("JSON for ", substance, " already exists: ", json_file_path)
+#  } else {
     message("JSON for ", substance, " does not exist, generating...")
     csv_to_json(
       substance      = substance,
       data_path      = SBooDataLocation,
-      type           = type
-    )
+      type           = type, 
+      default_list   = defaults
+      )
     message("JSON generated: ", json_file_path)
-  }
+#  }
   
   devtools::load_all("../SBoo/")
   
@@ -66,3 +77,4 @@ initWorld <- function(substance   = "default substance",
   World$UpdateKaas()
   return(World)
 }
+

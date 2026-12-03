@@ -6,24 +6,17 @@ na_or_value <- function(x) {
 }
 
 particulate_substance_to_json <- function(data, 
-                                           bact_test_value = 40000, 
-                                           degapproach = "Default",
-                                           kssdr = NA_real_, 
-                                           velinput = NA_real_
-                                          # ,
-                                          #  shape = "Sphere",
-                                          #  Shortest_side = 1,
-                                          #  Intermediate_side = 1.5,
-                                          #  Longest_side = 2
+                                          default_list = list(),
+                                          bact_test_value = 40000 
                                            ) {
   bact_test_value = as.numeric(bact_test_value)
   
-  substance_row <- data %>%
-    dplyr::filter(is.na(VarName)) %>%
+  substance_row <- data |>
+    dplyr::filter(is.na(VarName)) |>
     dplyr::slice(1)
   
   # alpha rows
-  alpha_rows <- data %>%
+  alpha_rows <- data |>
     dplyr::filter(VarName == "alpha") |>
     select(VarName, Waarde, SubCompart, Species)
   
@@ -39,7 +32,7 @@ particulate_substance_to_json <- function(data,
   )
   
   # kdeag rows
-  kdeag_rows <- data %>%
+  kdeag_rows <- data |>
     dplyr::filter(VarName == "kdeag") |>
     select(VarName, Waarde, SubCompart, Species)
   
@@ -55,7 +48,7 @@ particulate_substance_to_json <- function(data,
   )
   
   # kdis rows
-  kdis_rows <- data %>%
+  kdis_rows <- data |>
     dplyr::filter(VarName == "kdis") |>
     select(VarName, Waarde, SubCompart, Species)
   
@@ -71,7 +64,7 @@ particulate_substance_to_json <- function(data,
   )
   
   # kfrag rows
-  kfrag_rows <- data %>%
+  kfrag_rows <- data |>
     dplyr::filter(VarName == "kfrag") |>
     select(VarName, Waarde, SubCompart, Species)
   
@@ -87,7 +80,7 @@ particulate_substance_to_json <- function(data,
   )
   
   # kdeg rows
-  kdeg_rows <- data %>%
+  kdeg_rows <- data |>
     dplyr::filter(VarName == "kdeg")
   
   if (all(is.na(kdeg_rows$SubCompart))) {
@@ -101,28 +94,6 @@ particulate_substance_to_json <- function(data,
       as.character(seq_len(nrow(kdeg_rows)))
     )
   } else {
-    
-    # kdeg_rows <- kdeg_rows |>
-    #   mutate(Compartment = case_when(
-    #     SubCompart == "air" ~ "air",
-    #     SubCompart %in% c("river", "lake", "sea", "deepocean") ~ "water",
-    #     SubCompart %in% c("agriculturalsoil", "naturalsoil", "othersoil") ~ "soil",
-    #     SubCompart %in% c("freshwatersediment", "lakesediment", "marinesediment") ~  "sediment"
-    #   )) |>
-    #   group_by(Compartment) |>
-    #   summarise(Waarde = unique(Waarde))
-    # 
-    # kdeg_list <- setNames(
-    #   lapply(seq_len(nrow(kdeg_rows)), function(i) {
-    #     list(
-    #       Compartment = kdeg_rows$Compartment[i],
-    #       kdeg        = kdeg_rows$Waarde[i]
-    #     )
-    #   }),
-    #   as.character(seq_len(nrow(kdeg_rows)))
-    # )
-    # The code below works, but the implementation of kdeg values per subcompart/species combination does not work right now. 
-    
     kdeg_list <- setNames(
       lapply(seq_len(nrow(kdeg_rows)), function(i) {
         list(
@@ -136,7 +107,7 @@ particulate_substance_to_json <- function(data,
   }
   
   # EF rows
-  EF_rows <- data %>%
+  EF_rows <- data |>
     dplyr::filter(VarName == "EF")
   
   EF_list <- setNames(
@@ -148,6 +119,22 @@ particulate_substance_to_json <- function(data,
     }),
     as.character(seq_len(nrow(EF_rows)))
   )
+  
+  # Replace all NULL values with NA_real_
+  default_list <- lapply(default_list, function(x) {
+    if (is.null(x)) NA_real_ else x
+  })
+  
+  default_variables <- names(default_list)
+  
+  # Set default values for relevant variables
+  for (var in default_variables) {
+    if (!var %in% colnames(substance_row) || 
+        all(is.na(substance_row[[var]]))) {
+      
+      substance_row[[var]] <- default_list[[var]]
+    }
+  }
   
   # 3. Build substance list
   substance_list <- list(
@@ -166,25 +153,19 @@ particulate_substance_to_json <- function(data,
     Kp.susp    = substance_row$Kp.susp,
     Kp.sed     = substance_row$Kp.sed,
     Kp.soil    = substance_row$Kp.soil,
-    RadS       = substance_row$RadS,
+    #RadS       = substance_row$RadS,
     RhoS       = substance_row$RhoS,
     `hamakerSP.w` = substance_row$hamakerSP.w,
     Koc        = substance_row$Koc,
     KocAlt     = substance_row$KocAlt,
     MinSettVel = substance_row$MinSettVel,
-    DegApproach= degapproach,
-    Kssdr      = kssdr,
-    # Shortest_side = Shortest_side,
-    # Intermediate_side = Intermediate_side,
-    # Longest_side = Longest_side,
-    # Shape      = shape,
-    
+    DegApproach= substance_row$DegApproach,
+    Kssdr      = substance_row$Kssdr,
     Shortest_side = substance_row$Shortest_side,
     Intermediate_side = substance_row$Intermediate_side,
     Longest_side = substance_row$Longest_side,
     Shape      = substance_row$Shape,
-    
-    VelInput   = velinput,
+    VelInput   = substance_row$VelInput,
     alpha      = alpha_list,
     kdeag      = kdeag_list,
     kdis       = kdis_list,
@@ -201,16 +182,19 @@ particulate_substance_to_json <- function(data,
   jsonlite::toJSON(out, auto_unbox = TRUE, pretty = TRUE, na = "null")
 }
 
-molecular_substance_to_json <- function(data, bact_test_value = 40000) {
+molecular_substance_to_json <- function(data,
+                                        default_list = list(),
+                                        bact_test_value = 40000
+                                        ) {
   bact_test_value <- as.numeric(bact_test_value)
   
   # 1. Basisrij voor de stof
-  substance_row <- data %>%
-    dplyr::filter(is.na(VarName)) %>%
+  substance_row <- data |>
+    dplyr::filter(is.na(VarName)) |>
     dplyr::slice(1)
   
   # 2. kdeg-rijen
-  kdeg_rows <- data %>%
+  kdeg_rows <- data |>
     dplyr::filter(VarName == "kdeg")
   
   # Zorg dat Waarde numeric is (anders krijg je strings in JSON)
@@ -235,6 +219,22 @@ molecular_substance_to_json <- function(data, bact_test_value = 40000) {
     as.character(seq_len(nrow(kdeg_rows)))
   )
   
+  # Replace all NULL values with NA_real_
+  default_list <- lapply(default_list, function(x) {
+    if (is.null(x)) NA_real_ else x
+  })
+  
+  default_variables <- names(default_list)
+  
+  # Set default values for relevant variables
+  for (var in default_variables) {
+    if (!var %in% colnames(substance_row) || 
+        all(is.na(substance_row[[var]]))) {
+      
+      substance_row[[var]] <- default_list[[var]]
+    }
+  }
+  
   # 4. Bouw Substance-lijst: zelfde velden als in je werkende JSON
   substance_list <- list(
     name       = substance_row$Substance,
@@ -257,10 +257,15 @@ molecular_substance_to_json <- function(data, bact_test_value = 40000) {
     `hamakerSP.w` = substance_row$hamakerSP.w,
     Koc        = substance_row$Koc,
     KocAlt     = substance_row$KocAlt,
+    kdis       = substance_row$kdis,
+    Kssdr      = substance_row$Kssdr,
+    DragMethod = substance_row$DragMethod,
+    Test       = substance_row$Test,
+    Regional_and_Continental_deepocean = substance_row$Regional_and_Continental_deepocean,
+    Remove_global = substance_row$Remove_global,
     kdeg       = kdeg_list
   )
   
-  # 5. Omhulsel
   out <- list(
     CONST     = list(BACTtest = bact_test_value),
     Substance = substance_list
@@ -272,21 +277,22 @@ molecular_substance_to_json <- function(data, bact_test_value = 40000) {
 csv_to_json <- function(
     substance_name  = "default substance",
     data_path       = "data",
-    type            = "molecule" # Options are: molecule, particle or microplastic
+    type            = "molecule", # Options are: molecule, particle or microplastic
+    default_list    = list()
 ) {
   substance_csvs <- grep("Substance.*\\.csv$", list.files(data_path), value = TRUE)
   
   data <- data.frame()
   
   for (file in substance_csvs) {
-    substance_data <- read.csv(file.path(data_path, file)) %>%
+    substance_data <- read.csv(file.path(data_path, file)) |>
       filter(Substance == substance_name)
     
     data <- bind_rows(data, substance_data)
   }
   
   if (nrow(data) == 0) {
-    stop("Geen data gevonden voor substance_name = ", substance_name)
+    stop("No data found for substance_name = ", substance_name)
   }
 
   bact_test_value = read.csv(file.path(data_path, "CONSTANTS.csv")) |>
@@ -295,9 +301,9 @@ csv_to_json <- function(
   
   # Make json string  
   if(type == "molecule"){
-    json_str <- molecular_substance_to_json(data, bact_test_value = bact_test_value)
+    json_str <- molecular_substance_to_json(data, default_list)
   } else if(type == "particle"){
-    json_str <- particulate_substance_to_json(data, bact_test_value = bact_test_value)
+    json_str <- particulate_substance_to_json(data, default_list)
   } 
   # else if(type == "microplastic"){
   #   json_str <- nanoparticle_substance_to_json(data, bact_test_value = bact_test_value)
@@ -317,7 +323,7 @@ csv_to_json <- function(
   invisible(json_str)
 }
 
-# Aanroep:
-csv_to_json(substance_name  = "microplastic", 
-            data_path = "data", 
-            type = "particle" ) 
+# # Aanroep:
+# csv_to_json(substance_name  = "microplastic", 
+#             data_path = "data", 
+#             type = "particle" ) 

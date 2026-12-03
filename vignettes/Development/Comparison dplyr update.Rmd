@@ -37,12 +37,12 @@ dest_folder <- "SimpleBox"
 ## Define function for downloading and ordering the folders needed to compare
 
 ```{R Switch to SBoo release 2026.3.1 branch, results ="hide", echo=TRUE, message=FALSE, warning=FALSE}
-source("vignettes/Development/Quality control/ComparisonFunctions.R")
-folderpaths <- CompareFilesPrep(Release = NA,
-                                devBranch = "development",
-                                Test_SBoo = "verctorfunc",
-                                Test_SBooScripts = "SB2dplyrDAG",
-                                Temp_Folder = dest_folder)
+# source("vignettes/Development/Quality control/ComparisonFunctions.R")
+# folderpaths <- CompareFilesPrep(Release = NA,
+#                                 devBranch = "development",
+#                                 Test_SBoo = "verctorfunc",
+#                                 Test_SBooScripts = "SB2dplyrDAG",
+#                                 Temp_Folder = dest_folder)
 ```
 
 Select random substances for testing
@@ -93,91 +93,40 @@ use_scenario_data = FALSE
 SBInstallFolder <- "SimpleBox/SBtest" 
 ```
 
-## Use code below later, when an issue has been fixed
-
-"default_substance" means chemical substance
-
-```{R}
-# source("baseScripts/initWorldNew.R")
-# 
-# selected_substances <- c("microplastic", "nAg_10nm", "default substance")
-# 
-# # Calculate the kaas
-# other_kaas <- data.frame()
-# 
-# for(substance_name in selected_substances){
-#   World <- initWorld(substance = substance_name)
-# 
-#   other_kaas <- rbind(other_kaas,  World$kaas |>
-#                         mutate(Substance = substance_name,
-#                                ChemClass = World$fetchData("ChemClass")))
-# }
-```
-
 ## Temporary comparison code
-
-It shows 212 observations in other_kaas
-
 ```{R}
 source("baseScripts/initWorldNew.R")
 
 selected_substances <- c("default substance")
 
-# Calculate the kaas 
+# Calculate the kaas
 other_kaas <- data.frame()
-
 for(substance_name in selected_substances){
   World <- initWorld(substance = substance_name)
 
   other_kaas <- rbind(other_kaas,  World$kaas |>
                         mutate(Substance = substance_name,
-                               ChemClass = World$fetchData("ChemClass")))
+                               ChemClass = World$fetchData("ChemClass"),
+                               MutateVars = FALSE))
+  
+  World$fetchData("AreaSea")
+
+  current_temp <- World$fetchData("Temp")
+  
+  Temperature <- data.frame(
+    Scale = "Regional", 
+    varName = "Temp",
+    Waarde = 279
+  )
+  
+  World$mutateVars(Temperature)
+  
+  #World$UpdateDirty("Temp")
+  
+  # Hier pas je mutatevars toe voor een variabele
+  
+  # Kopieer het stukje other_kaas hierboven maar met MutateVars = TRUE
 }
-
-# source("baseScripts/csv_to_json.R")
-# substances <- read.csv("data/Substances.csv") |>
-#   filter(ChemClass == "particle" | Substance == "default substance")
-# 
-# selected_substances = c("microplastic", "nAg_10nm", "default substance")
-# 
-# substances <- substances |>
-#   filter(Substance %in% selected_substances)
-#   
-# for(substance in substances$Substance){
-#   type = substances |>
-#     filter(Substance == substance) |>
-#     pull(ChemClass)
-#   
-#   if(type != "particle"){
-#     type = "molecule"
-#   }
-#   
-#   csv_to_json(substance_name  = substance, 
-#             data_path = "data", 
-#             type = type) 
-# }
-# 
-# substance_jsons <- list.files("data/custom_jsons")
-# 
-# file = substance_jsons[3]
-# for(file in substance_jsons){
-  # devtools::load_all("../SBoo/")
-  # SBooDataLocation = "data"
-  # World <- sboo::SBcore$new(SBooDataLocation, SuBmode = file.path("custom_jsons", file), debugR = F)
-  # 
-  # #World <- sboo::SBcore$new(SBooDataLocation, SuBmode = "substance_data_nano.json", debugR = F)
-  # 
-  # AllF <- ls("package:sboo") %>% sapply(FUN = get)
-  # 
-  # World$UpdateKaas()
-  # 
-  # substance_name <- sub("^substance_data_(.*)\\.json$", "\\1", file)
-# 
-#   other_kaas <- rbind(other_kaas,  World$kaas |>
-#     mutate(Substance = substance_name,
-#            ChemClass = World$fetchData("ChemClass")))
-# }
-
 ```
 
 ## Calculate for most recently published version
@@ -196,6 +145,9 @@ current_kaas <- data.frame()
 for(substance in selected_substances){
 
   source("baseScripts/initWorld.R")
+  
+  # Hier verander je hetzelfde als in de for-loop voor de nieuwe versie van SBoo,
+  # voor dezelfde variabele en waarde als hierboven
     
   current_kaas <- rbind(current_kaas,  World$kaas |>
                           mutate(Substance = substance,
@@ -210,9 +162,6 @@ first check if the same scale-species-compartment combinations are
 present in the new version as in the old version.
 
 ### Check number of rows
-
-Current_kaas has 209 rows, other_kaas has 212 rows.
-There are 16 obs only in current and 7 obs only in other. 
 
 ```{R}
 # Check the length of the dataframes 
@@ -245,8 +194,7 @@ knitr::kable(only_in_current)
 
 knitr::kable(only_in_other)
 
-
-# There are 3 rows more in the other_kaas dataframe. 
+# There are 210 rows less in the other_kaas dataframe. 
 current_kaas_no_0 <- current_kaas |>
   filter(k != 0) 
 
@@ -259,29 +207,6 @@ current_kaas_no_NA <- current_kaas |>
 
 other_kaas_no_NA <- other_kaas |>
   filter(!is.na(k))
-
-# 205 rows appear in both current and other. 4 are only in current, 7 are only in other.
-
-library(dplyr)
-
-by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale", "process")
-
-common <- current_kaas |>
-  select(fromSubCompart, toSubCompart, fromScale, toScale, process, k_current = k) |>
-  inner_join(
-    other_kaas |>
-      select(from.SubCompart, to.SubCompart, from.Scale, to.Scale, process, k_other = k) |>
-      rename(
-        fromSubCompart = from.SubCompart,
-        toSubCompart   = to.SubCompart,
-        fromScale      = from.Scale,
-        toScale        = to.Scale
-      ),
-    by = by_cols
-  ) |>
-  mutate(delta_k = k_current - k_other)
-
-
 ```
 
 ### Missing states
@@ -307,15 +232,10 @@ missing_states <- check_states |>
 
 ## Compare rate constants, k's.
 
-52 differences found in rate constants between the two versions of SBoo when filtered on chemical substances. 
-34 have a difference of > 0.1% 
-Note: Unfixed difference in rows, so this is only based on the rows in common.
-
+These are the differences in rate constants between the two versions of
+SBoo:
 
 ```{R Calculate the differences between ks, results ="hide", echo=TRUE, message=FALSE, warning=FALSE}
-other_kaas_def <- other_kaas   %>% filter(Substance == "default substance")
-current_kaas_def <- current_kaas %>% filter(Substance == "default substance")
-
 common_cols <- setdiff(intersect(colnames(current_kaas), colnames(other_kaas)), "k")
 
 kaas_comparison <- merge(other_kaas, current_kaas, by=common_cols, suffixes = c("_Old", "_New"))
@@ -414,16 +334,36 @@ kaas_comparison <- merge(
 kaas_comparison_full <- other_kaas |>
   full_join(current_kaas, by = by_cols, suffix = c("_Old", "_New")) 
 
-kaas_different <- kaas_comparison_full 
+kaas_different <- kaas_comparison_full |>
+  filter(k_Old != k_New)
   
-  
+# unique processes
+unique(kaas_different$process)
+
+kaas_leaching <- kaas_different |>
+  filter(process == "k_Leaching")
+
+kaas_deposition <- kaas_different |>
+  filter(process == "k_Deposition")
 ```
+
+# Test mutateVars
 
 ```{R}
-knitr::kable(changed_kaas)
-```
+World$fetchData("AreaSea")
 
-1464 differences found between the two versions.
+current_temp <- World$fetchData("Temp")
+
+Temperature <- data.frame(
+  Scale = "Regional", 
+  varName = "Temp",
+  Waarde = 279
+)
+
+World$mutateVars(Temperature)
+
+World$UpdateDirty("Temp")
+```
 
 # Compare the remove global scenario
 
