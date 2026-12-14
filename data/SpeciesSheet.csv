@@ -1,4 +1,4 @@
-Species,AbbrP,Default,SpeciesName,SpeciesOrder,NaturalPart,k_Leaching,k_CWscavenging,k_Adsorption,k_Volatilisation,k_Runoff,k_Deposition,k_Burial,k_Erosion,k_Escape,k_Sedimentation,k_WetDeposition,k_Fragmentation
+﻿Species,AbbrP,Default,SpeciesName,SpeciesOrder,NaturalPart,k_Leaching,k_CWscavenging,k_Adsorption,k_Volatilisation,k_Runoff,k_Deposition,k_Burial,k_Erosion,k_Escape,k_Sedimentation,k_WetDeposition,k_Fragmentation
 Dissolved,D,0,NA,99,,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
 Gas,G,0,NA,99,,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
 Large,P,1,Attached,4,Coarse Particle,FALSE,TRUE,FALSE,FALSE,TRUE,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
