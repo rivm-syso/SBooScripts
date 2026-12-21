@@ -1,0 +1,27 @@
+[
+  {
+    "ScaleName": "Arctic",
+    "ParentScale": "",
+    "ConnectingSiblings": ["Moderate"]
+  },
+  {
+    "ScaleName": "Tropic",
+    "ParentScale": "",
+    "ConnectingSiblings": ["Moderate"]
+  },
+  {
+    "ScaleName": "Moderate",
+    "ParentScale": "",
+    "ConnectingSiblings": ["Arctic", "Tropic"]
+  },
+  {
+    "ScaleName": "Continental",
+    "ParentScale": "Moderate",
+    "ConnectingSiblings": []
+  },
+  {
+    "ScaleName": "Regional",
+    "ParentScale": "Continental",
+    "ConnectingSiblings": []
+  }
+]
