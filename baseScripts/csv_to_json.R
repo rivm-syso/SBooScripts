@@ -52,6 +52,11 @@ particulate_substance_to_json <- function(data,
     dplyr::filter(VarName == "kdis") |>
     select(VarName, Waarde, SubCompart, Species)
   
+  # Force scientific notation
+  kdis_numeric <- kdis_rows$Waarde
+  kdis_numeric_short <- as.numeric(format(kdis_numeric, scientific = TRUE))
+  kdis_rows$Waarde <- kdis_numeric_short
+  
   kdis_list <- setNames(
     lapply(seq_len(nrow(kdis_rows)), function(i) {
       list(
@@ -161,9 +166,9 @@ particulate_substance_to_json <- function(data,
     MinSettVel = substance_row$MinSettVel,
     DegApproach= substance_row$DegApproach,
     Kssdr      = substance_row$Kssdr,
-    Shortest_side = substance_row$Shortest_side,
+    Shortest_side    = format(substance_row$Shortest_side, scientific = TRUE),
     Intermediate_side = substance_row$Intermediate_side,
-    Longest_side = substance_row$Longest_side,
+    Longest_side      = substance_row$Longest_side,
     Shape      = substance_row$Shape,
     VelInput   = substance_row$VelInput,
     alpha      = alpha_list,
@@ -174,12 +179,48 @@ particulate_substance_to_json <- function(data,
     EF         = EF_list
   )
   
+  # # Choose an entry whose kdis unexpectedly becomes 0
+  # i <- 28  # Replace with the relevant entry number
+  # 
+  # entry <- out$Substance$kdis[[i]]
+  # 
+  # cat("\n--- Original entry ---\n")
+  # dput(entry)
+  # str(entry$kdis)
+  # 
+  # cat("\n--- JSON for this entry only ---\n")
+  # entry_json <- jsonlite::toJSON(
+  #   entry,
+  #   auto_unbox = TRUE,
+  #   pretty = TRUE,
+  #   na = "null",
+  #   digits = NA
+  # )
+  # cat(entry_json, "\n")
+  
   out <- list(
     CONST     = list(BACTtest = bact_test_value),
     Substance = substance_list
   )
   
-  jsonlite::toJSON(out, auto_unbox = TRUE, pretty = TRUE, na = "null")
+  out$Substance$Shortest_side <- as.numeric(out$Substance$Shortest_side)
+  
+  #cat("\n--- Full JSON read back into R ---\n")
+  json_str <- jsonlite::toJSON(
+    out,
+    auto_unbox = TRUE,
+    pretty = TRUE,
+    na = "null",
+    digits = NA
+  )
+  # 
+  cat(json_str)
+  # 
+  # cat(jsonlite::toJSON(out, auto_unbox = TRUE, pretty = TRUE, na = "null", digits = NA))
+  # 
+  # jsonlite::toJSON(out, auto_unbox = TRUE, pretty = TRUE, na = "null", digits = NA)
+  
+  return(json_str)
 }
 
 molecular_substance_to_json <- function(data,
@@ -193,22 +234,15 @@ molecular_substance_to_json <- function(data,
     dplyr::filter(is.na(VarName)) |>
     dplyr::slice(1)
   
-  # 2. kdeg-rijen
   kdeg_rows <- data |>
     dplyr::filter(VarName == "kdeg")
   
-  # Zorg dat Waarde numeric is (anders krijg je strings in JSON)
   kdeg_rows$Waarde <- as.numeric(kdeg_rows$Waarde)
   
-  # Forceer korte wetenschappelijke notatie (e-7 i.p.v. e-07) via format()
   kdeg_numeric <- kdeg_rows$Waarde
-  # format geeft een character, dus weer naar numeric:
   kdeg_numeric_short <- as.numeric(format(kdeg_numeric, scientific = TRUE))
+    kdeg_rows$Waarde <- kdeg_numeric_short
   
-  # vul die terug in
-  kdeg_rows$Waarde <- kdeg_numeric_short
-  
-  # 3. Bouw kdeg_list exact zoals in je werkende JSON
   kdeg_list <- setNames(
     lapply(seq_len(nrow(kdeg_rows)), function(i) {
       list(
@@ -305,6 +339,7 @@ csv_to_json <- function(
   } else if(type == "particle"){
     json_str <- particulate_substance_to_json(data, default_list)
   } 
+  
   # else if(type == "microplastic"){
   #   json_str <- nanoparticle_substance_to_json(data, bact_test_value = bact_test_value)
   # }

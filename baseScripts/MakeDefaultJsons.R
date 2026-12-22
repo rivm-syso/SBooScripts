@@ -43,7 +43,7 @@ defaults_particles <- list(
   Kssdr = NA_real_,
   #alpha = 0.1,
   DragMethod = "Original",
-  Shortest_side = 10,
+  Shortest_side = 10/1e-6, # 10 um
   Shape = "Sphere",
   Test = "FALSE",
   Regional_and_Continental_deepocean = "FALSE",

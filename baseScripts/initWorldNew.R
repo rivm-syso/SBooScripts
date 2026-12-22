@@ -8,7 +8,7 @@
 # 
 # SB$UpdateKaas()
 
-initWorld <- function(substance   = "nAg_10nm",
+initWorld <- function(substance   = "default substance",
                       SBooDataLocation = "data") {
   
   source("baseScripts/csv_to_json.R")
@@ -35,6 +35,8 @@ initWorld <- function(substance   = "nAg_10nm",
     "molecule"
   }
   
+  # Set shape if shape is not present in substances.csv
+  
   # Select a set of default values based on chemclass
   if(chem_class == "particle"){
     defaults <- jsonlite::read_json(paste0(SBooDataLocation, "/default_values/defaults_particles.json"))
@@ -55,9 +57,9 @@ initWorld <- function(substance   = "nAg_10nm",
   }
   
   # Check if JSON exists for substance
-#  if (file.exists(json_file_path)) {
-#    message("JSON for ", substance, " already exists: ", json_file_path)
-#  } else {
+   if (file.exists(json_file_path)) {
+     message("JSON for ", substance, " already exists: ", json_file_path)
+   } else {
     message("JSON for ", substance, " does not exist, generating...")
     csv_to_json(
       substance      = substance,
@@ -66,7 +68,7 @@ initWorld <- function(substance   = "nAg_10nm",
       default_list   = defaults
       )
     message("JSON generated: ", json_file_path)
-#  }
+  }
   
   devtools::load_all("../SBoo/")
   

@@ -1,0 +1,20 @@
+{
+  "kdis": 0,
+  "kfrag": 0,
+  "kdeag": 0,
+  "MinSettVel": 0,
+  "VelInput": null,
+  "DegApproach": "Default",
+  "kdeg": 1e-20,
+  "Koc": null,
+  "KocAlt": null,
+  "Kssdr": null,
+  "alpha": 0.1,
+  "DragMethod": "Original",
+  "Shortest_side": 10,
+  "Shape": "Sphere",
+  "Test": "FALSE",
+  "Regional_and_Continental_deepocean": "FALSE",
+  "Remove_global": "FALSE",
+  "bact_test_value": 40000
+}

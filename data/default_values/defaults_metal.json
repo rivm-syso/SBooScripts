@@ -1,0 +1,14 @@
+{
+  "kdis": null,
+  "Pvap25": 4,
+  "Kssdr": 0,
+  "Kow": 18,
+  "Koc": null,
+  "pKa": 7,
+  "KocAlt": null,
+  "DragMethod": "Original",
+  "Test": "FALSE",
+  "Regional_and_Continental_deepocean": "FALSE",
+  "Remove_global": "FALSE",
+  "bact_test_value": 40000
+}
