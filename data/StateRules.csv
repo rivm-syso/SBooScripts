@@ -1,4 +1,4 @@
 RuleID,Scale,SubCompart,Species,Operator,Keep,Comment
-1,"Tropic,Arctic,Moderate","othersoil,river,agriculturalsoil",,%in%,FALSE,"Disallow othersoil,river,agriculturalsoil at Global"
+1,"Tropic,Arctic,Moderate","othersoil,river,agriculturalsoil,lake,lakesediment,freshwatersediment",,%in%,FALSE,"Disallow othersoil,river,agriculturalsoil at Global"
 4,"Regional,Continental",deepocean,,%in%,FALSE,"Disallow deepocean at Regional and Continental"
 6,,cloudwater,Unbound,==,FALSE,"No Unbound in cloudwater"
