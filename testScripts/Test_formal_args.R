@@ -1,6 +1,4 @@
 # Test - the new branch to test
-setwd("/rivm/n/hidsa/Documents/GitHub/SimpleBox/SBooScripts")
-
 source("baseScripts/initWorldNew.R")
 
 World <- initWorld(substance = "nAg_10nm")
