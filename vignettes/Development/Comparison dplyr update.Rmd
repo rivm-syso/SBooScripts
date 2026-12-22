@@ -37,12 +37,12 @@ dest_folder <- "SimpleBox"
 ## Define function for downloading and ordering the folders needed to compare
 
 ```{R Switch to SBoo release 2026.3.1 branch, results ="hide", echo=TRUE, message=FALSE, warning=FALSE}
-# source("vignettes/Development/Quality control/ComparisonFunctions.R")
-# folderpaths <- CompareFilesPrep(Release = NA,
-#                                 devBranch = "development",
-#                                 Test_SBoo = "verctorfunc",
-#                                 Test_SBooScripts = "SB2dplyrDAG",
-#                                 Temp_Folder = dest_folder)
+source("vignettes/Development/Quality control/ComparisonFunctions.R")
+folderpaths <- CompareFilesPrep(Release = NA,
+                                devBranch = "development",
+                                Test_SBoo = "verctorfunc",
+                                Test_SBooScripts = "SB2dplyrDAG",
+                                 Temp_Folder = dest_folder)
 ```
 
 Select random substances for testing
@@ -95,11 +95,14 @@ SBInstallFolder <- "SimpleBox/SBtest"
 
 ## Temporary comparison code
 ```{R}
+
 source("baseScripts/initWorldNew.R")
 
-selected_substances <- c("default substance")
+selected_substances <- c("default substance", "microplastic_sphere", "microplastic_cube", "microplastic_fiber", "microplastic_ellipsoid",
+                         "Acrylic acid", "Fluvastatin", "Fenpropimorph", "o-Anisidine", "trace metal", "Zn(II)", "CYCLOHEPTATRIENE", "1-NONANOL")
 
-# Calculate the kaas
+# Calculate the kaas 
+# 205 obs of 11 variables in both MutateVars = FALSE as MutateVars = TRUE
 other_kaas <- data.frame()
 for(substance_name in selected_substances){
   World <- initWorld(substance = substance_name)
@@ -120,13 +123,150 @@ for(substance_name in selected_substances){
   )
   
   World$mutateVars(Temperature)
-  
+} 
+
+
   #World$UpdateDirty("Temp")
   
   # Hier pas je mutatevars toe voor een variabele
   
-  # Kopieer het stukje other_kaas hierboven maar met MutateVars = TRUE
+ # Kopieer het stukje other_kaas hierboven maar met MutateVars = TRUE
+
+source("baseScripts/initWorldNew.R")
+
+selected_substances <- c("default substance", "microplastic_sphere", "microplastic_cube", "microplastic_fiber", "microplastic_ellipsoid",
+                         "Acrylic acid", "Fluvastatin", "Fenpropimorph", "o-Anisidine", "trace metal", "Zn(II)", "CYCLOHEPTATRIENE", "1-NONANOL")
+
+# Calculate the kaas 
+# 205 obs of 11 variables in both MutateVars = FALSE as MutateVars = TRUE
+other_kaas <- data.frame()
+for(substance_name in selected_substances){
+  World <- initWorld(substance = substance_name)
+
+  other_kaas <- rbind(other_kaas,  World$kaas |>
+                        mutate(Substance = substance_name,
+                               ChemClass = World$fetchData("ChemClass"),
+                               MutateVars = TRUE))
+  
+  World$fetchData("AreaSea")
+
+  current_temp <- World$fetchData("Temp")
+  
+  Temperature <- data.frame(
+    Scale = "Regional", 
+    varName = "Temp",
+    Waarde = 279
+  )
+  
+  World$mutateVars(Temperature)
+} 
+```
+
+```{R}
+# Nieuwe poging MutateVars TRUE en FALSE 
+source("baseScripts/initWorldNew.R")
+
+selected_substances <- c("default substance", "microplastic_sphere", "microplastic_cube", "microplastic_fiber", "microplastic_ellipsoid",
+                         "Acrylic acid", "Fluvastatin", "Fenpropimorph", "o-Anisidine", "trace metal", "Zn(II)", "CYCLOHEPTATRIENE", "1-NONANOL")
+
+other_kaas <- data.frame()
+
+for (substance_name in selected_substances) {
+  # 1. Wereld initialiseren
+  World <- initWorld(substance = substance_name)
+
+  # 2. kaas vóór mutatie (MutateVars = FALSE)
+  kaas_before <- World$kaas |>
+    mutate(
+      Substance  = substance_name,
+      ChemClass  = World$fetchData("ChemClass"),
+      MutateVars = FALSE
+    )
+
+  # 3. mutateVars toepassen
+  Temperature <- data.frame(
+    Scale  = "Regional",
+    varName = "Temp",
+    Waarde = 279
+  )
+  World$mutateVars(Temperature)
+
+  # 4. kaas na mutatie (MutateVars = TRUE)
+  kaas_after <- World$kaas |>
+    mutate(
+      Substance  = substance_name,
+      ChemClass  = World$fetchData("ChemClass"),
+      MutateVars = TRUE
+    )
+
+  # 5. beide toevoegen aan de verzameltabel
+  other_kaas <- rbind(other_kaas, kaas_before, kaas_after)
 }
+
+table(other_kaas$MutateVars)
+
+# Ik zie niet het gewenste resultaat
+
+```
+
+
+```{R}
+# Oude poging; aparte tabellen maken
+other_kaas_false <- data.frame()
+other_kaas_true  <- data.frame()
+
+# Eerste run: MutateVars = FALSE
+for (substance_name in selected_substances) {
+  World <- initWorld(substance = substance_name)
+
+  other_kaas_false <- rbind(
+    other_kaas_false,
+    World$kaas |>
+      mutate(
+        Substance  = substance_name,
+        ChemClass  = World$fetchData("ChemClass"),
+        MutateVars = FALSE
+      )
+  )
+
+  World$fetchData("AreaSea")
+  current_temp <- World$fetchData("Temp")
+
+  Temperature <- data.frame(
+    Scale   = "Regional",
+    varName = "Temp",
+    Waarde  = 279
+  )
+
+  World$mutateVars(Temperature)
+}
+
+# Tweede run: MutateVars = TRUE
+for (substance_name in selected_substances) {
+  World <- initWorld(substance = substance_name)
+
+  other_kaas_true <- rbind(
+    other_kaas_true,
+    World$kaas |>
+      mutate(
+        Substance  = substance_name,
+        ChemClass  = World$fetchData("ChemClass"),
+        MutateVars = TRUE
+      )
+  )
+
+  World$fetchData("AreaSea")
+  current_temp <- World$fetchData("Temp")
+
+  Temperature <- data.frame(
+    Scale   = "Regional",
+    varName = "Temp",
+    Waarde  = 279
+  )
+
+  World$mutateVars(Temperature)
+}
+
 ```
 
 ## Calculate for most recently published version
@@ -170,9 +310,8 @@ nrow(other_kaas)
 
 # Check compartments present at scales 
 other_scale_compartments <- other_kaas |>
-  select(from.SubCompart, to.SubCompart, from.Scale, to.Scale, process) |>
-  rename(fromSubCompart = from.SubCompart,
-         toSubCompart = to.SubCompart, 
+  select(to.SubCompart, from.Scale, to.Scale, process) |>
+  rename(toSubCompart = to.SubCompart, 
          fromScale = from.Scale, 
          toScale = to.Scale) |>
   distinct()
@@ -181,7 +320,7 @@ current_scale_compartments <- current_kaas |>
   select(fromSubCompart, toSubCompart, fromScale, toScale, process) |>
   distinct()
 
-by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale", "process")
+by_cols <- c("fromSubCompart", "toSubCompart", "fromScale", "toScale", "process", "MutateVars")
 
 only_in_other <- other_scale_compartments %>%
   anti_join(current_scale_compartments, by = by_cols)
