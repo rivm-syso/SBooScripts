@@ -1,20 +1,734 @@
 {
-  "kdis": 0,
-  "kfrag": 0,
-  "kdeag": 0,
+  "kdis": {
+    "1": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "2": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "3": {
+      "SubCompart": "deepocean",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "4": {
+      "SubCompart": "deepocean",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "5": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "6": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "7": {
+      "SubCompart": "lake",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "8": {
+      "SubCompart": "lake",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "9": {
+      "SubCompart": "lakesediment",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "10": {
+      "SubCompart": "lakesediment",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "11": {
+      "SubCompart": "marinesediment",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "12": {
+      "SubCompart": "marinesediment",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "13": {
+      "SubCompart": "naturalsoil",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "14": {
+      "SubCompart": "naturalsoil",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "15": {
+      "SubCompart": "othersoil",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "16": {
+      "SubCompart": "othersoil",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "17": {
+      "SubCompart": "river",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "18": {
+      "SubCompart": "river",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "19": {
+      "SubCompart": "sea",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "20": {
+      "SubCompart": "sea",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "21": {
+      "SubCompart": "air",
+      "Species": "Large",
+      "kdis": 0
+    },
+    "22": {
+      "SubCompart": "air",
+      "Species": "Small",
+      "kdis": 0
+    },
+    "23": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "24": {
+      "SubCompart": "deepocean",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "25": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "26": {
+      "SubCompart": "lake",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "27": {
+      "SubCompart": "lakesediment",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "28": {
+      "SubCompart": "marinesediment",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "29": {
+      "SubCompart": "naturalsoil",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "30": {
+      "SubCompart": "othersoil",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "31": {
+      "SubCompart": "river",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "32": {
+      "SubCompart": "sea",
+      "Species": "Solid",
+      "kdis": 0
+    },
+    "33": {
+      "SubCompart": "air",
+      "Species": "Solid",
+      "kdis": 0
+    }
+  },
+  "kfrag": {
+    "1": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "2": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "3": {
+      "SubCompart": "deepocean",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "4": {
+      "SubCompart": "deepocean",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "5": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "6": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "7": {
+      "SubCompart": "lake",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "8": {
+      "SubCompart": "lake",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "9": {
+      "SubCompart": "lakesediment",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "10": {
+      "SubCompart": "lakesediment",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "11": {
+      "SubCompart": "marinesediment",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "12": {
+      "SubCompart": "marinesediment",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "13": {
+      "SubCompart": "naturalsoil",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "14": {
+      "SubCompart": "naturalsoil",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "15": {
+      "SubCompart": "othersoil",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "16": {
+      "SubCompart": "othersoil",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "17": {
+      "SubCompart": "river",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "18": {
+      "SubCompart": "river",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "19": {
+      "SubCompart": "sea",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "20": {
+      "SubCompart": "sea",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "21": {
+      "SubCompart": "air",
+      "Species": "Large",
+      "kfrag": 0
+    },
+    "22": {
+      "SubCompart": "air",
+      "Species": "Small",
+      "kfrag": 0
+    },
+    "23": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "24": {
+      "SubCompart": "deepocean",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "25": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "26": {
+      "SubCompart": "lake",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "27": {
+      "SubCompart": "lakesediment",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "28": {
+      "SubCompart": "marinesediment",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "29": {
+      "SubCompart": "naturalsoil",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "30": {
+      "SubCompart": "othersoil",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "31": {
+      "SubCompart": "river",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "32": {
+      "SubCompart": "sea",
+      "Species": "Solid",
+      "kfrag": 0
+    },
+    "33": {
+      "SubCompart": "air",
+      "Species": "Solid",
+      "kfrag": 0
+    }
+  },
+  "kdeag": {
+    "1": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "2": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "3": {
+      "SubCompart": "deepocean",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "4": {
+      "SubCompart": "deepocean",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "5": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "6": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "7": {
+      "SubCompart": "lake",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "8": {
+      "SubCompart": "lake",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "9": {
+      "SubCompart": "lakesediment",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "10": {
+      "SubCompart": "lakesediment",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "11": {
+      "SubCompart": "marinesediment",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "12": {
+      "SubCompart": "marinesediment",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "13": {
+      "SubCompart": "naturalsoil",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "14": {
+      "SubCompart": "naturalsoil",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "15": {
+      "SubCompart": "othersoil",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "16": {
+      "SubCompart": "othersoil",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "17": {
+      "SubCompart": "river",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "18": {
+      "SubCompart": "river",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "19": {
+      "SubCompart": "sea",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "20": {
+      "SubCompart": "sea",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "21": {
+      "SubCompart": "air",
+      "Species": "Large",
+      "kdeag": 0
+    },
+    "22": {
+      "SubCompart": "air",
+      "Species": "Small",
+      "kdeag": 0
+    },
+    "23": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "24": {
+      "SubCompart": "deepocean",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "25": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "26": {
+      "SubCompart": "lake",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "27": {
+      "SubCompart": "lakesediment",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "28": {
+      "SubCompart": "marinesediment",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "29": {
+      "SubCompart": "naturalsoil",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "30": {
+      "SubCompart": "othersoil",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "31": {
+      "SubCompart": "river",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "32": {
+      "SubCompart": "sea",
+      "Species": "Solid",
+      "kdeag": 0
+    },
+    "33": {
+      "SubCompart": "air",
+      "Species": "Solid",
+      "kdeag": 0
+    }
+  },
+  "EF": {
+    "1": {
+      "Compartment": "air",
+      "EF": 0.3333
+    },
+    "2": {
+      "Compartment": "soil",
+      "EF": 0.3333
+    },
+    "3": {
+      "Compartment": "water",
+      "EF": 0.3333
+    },
+    "4": {
+      "Compartment": "sediment",
+      "EF": 0.3333
+    }
+  },
   "MinSettVel": 0,
   "VelInput": null,
   "DegApproach": "Default",
-  "kdeg": 1e-20,
+  "kdeg": {
+    "1": {
+      "Compartment": "air",
+      "kdeg": 1e-20
+    },
+    "2": {
+      "Compartment": "soil",
+      "kdeg": 1e-20
+    },
+    "3": {
+      "Compartment": "water",
+      "kdeg": 1e-20
+    },
+    "4": {
+      "Compartment": "sediment",
+      "kdeg": 1e-20
+    }
+  },
   "Koc": null,
   "KocAlt": null,
-  "Kssdr": null,
-  "alpha": 0.1,
+  "Kssdr": {
+    "1": {
+      "Compartment": "air",
+      "Kssdr": 0
+    },
+    "2": {
+      "Compartment": "soil",
+      "Kssdr": 0
+    },
+    "3": {
+      "Compartment": "water",
+      "Kssdr": 0
+    },
+    "4": {
+      "Compartment": "sediment",
+      "Kssdr": 0
+    }
+  },
+  "alpha": {
+    "1": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "2": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "3": {
+      "SubCompart": "deepocean",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "4": {
+      "SubCompart": "deepocean",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "5": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "6": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "7": {
+      "SubCompart": "lake",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "8": {
+      "SubCompart": "lake",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "9": {
+      "SubCompart": "lakesediment",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "10": {
+      "SubCompart": "lakesediment",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "11": {
+      "SubCompart": "marinesediment",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "12": {
+      "SubCompart": "marinesediment",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "13": {
+      "SubCompart": "naturalsoil",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "14": {
+      "SubCompart": "naturalsoil",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "15": {
+      "SubCompart": "othersoil",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "16": {
+      "SubCompart": "othersoil",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "17": {
+      "SubCompart": "river",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "18": {
+      "SubCompart": "river",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "19": {
+      "SubCompart": "sea",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "20": {
+      "SubCompart": "sea",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "21": {
+      "SubCompart": "air",
+      "Species": "Large",
+      "alpha": 0.1
+    },
+    "22": {
+      "SubCompart": "air",
+      "Species": "Small",
+      "alpha": 0.1
+    },
+    "23": {
+      "SubCompart": "agriculturalsoil",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "24": {
+      "SubCompart": "deepocean",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "25": {
+      "SubCompart": "freshwatersediment",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "26": {
+      "SubCompart": "lake",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "27": {
+      "SubCompart": "lakesediment",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "28": {
+      "SubCompart": "marinesediment",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "29": {
+      "SubCompart": "naturalsoil",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "30": {
+      "SubCompart": "othersoil",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "31": {
+      "SubCompart": "river",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "32": {
+      "SubCompart": "sea",
+      "Species": "Solid",
+      "alpha": 0.1
+    },
+    "33": {
+      "SubCompart": "air",
+      "Species": "Solid",
+      "alpha": 0.1
+    }
+  },
   "DragMethod": "Original",
-  "Shortest_side": 10,
+  "Shortest_side": 10000000,
   "Shape": "Sphere",
   "Test": "FALSE",
-  "Regional_and_Continental_deepocean": "FALSE",
-  "Remove_global": "FALSE",
   "bact_test_value": 40000
 }
