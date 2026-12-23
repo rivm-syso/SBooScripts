@@ -9,7 +9,8 @@
 # SB$UpdateKaas()
 
 initWorld <- function(substance   = "default substance",
-                      SBooDataLocation = "data") {
+                      SBooDataLocation = "data",
+                      overwriteJson = FALSE) {
   
   source("baseScripts/csv_to_json.R")
   
@@ -57,7 +58,7 @@ initWorld <- function(substance   = "default substance",
   }
   
   # Check if JSON exists for substance
-   if (file.exists(json_file_path)) {
+   if (file.exists(json_file_path) & overwriteJson == FALSE) {
      message("JSON for ", substance, " already exists: ", json_file_path)
    } else {
     message("JSON for ", substance, " does not exist, generating...")
