@@ -5,198 +5,188 @@ na_or_value <- function(x) {
   if (is.na(x)) NULL else x
 }
 
-particulate_substance_to_json <- function(data, 
-                                          default_list = list(),
-                                          bact_test_value = 40000 
-                                           ) {
-  bact_test_value = as.numeric(bact_test_value)
-  
+make_subcompart_list <- function(rows, value_name) {
+  setNames(
+    lapply(seq_len(nrow(rows)), function(i) {
+      out <- list(
+        SubCompart = rows$SubCompart[i],
+        Species    = rows$Species[i]
+      )
+      out[[value_name]] <- rows$Waarde[i]
+      out
+    }),
+    as.character(seq_len(nrow(rows)))
+  )
+}
+
+make_compart_list <- function(rows, value_name) {
+  setNames(
+    lapply(seq_len(nrow(rows)), function(i) {
+      out <- list(
+        Compartment = rows$Compartment[i]
+      )
+      out[[value_name]] <- rows$Waarde[i]
+      out
+    }),
+    as.character(seq_len(nrow(rows)))
+  )
+}
+
+list_value_from_default <- function(default_list_entry, value_name) {
+  df <- do.call(rbind, lapply(default_list_entry, as.data.frame))
+  unique(df[[value_name]])
+}
+
+particulate_substance_to_json <- function(
+    data,
+    default_list = list(),
+    bact_test_value = 40000
+) {
+  bact_test_value <- as.numeric(bact_test_value)
+
   substance_row <- data |>
     dplyr::filter(is.na(VarName)) |>
     dplyr::slice(1)
   
-  # alpha rows
   alpha_rows <- data |>
     dplyr::filter(VarName == "alpha") |>
-    select(VarName, Waarde, SubCompart, Species)
+    dplyr::select(VarName, Waarde, SubCompart, Species)
+  alpha_list <- make_subcompart_list(alpha_rows, "alpha")
   
-  alpha_list <- setNames(
-    lapply(seq_len(nrow(alpha_rows)), function(i) {
-      list(
-        SubCompart = alpha_rows$SubCompart[i],
-        Species    = alpha_rows$Species[i],
-        alpha       = alpha_rows$Waarde[i]
-      )
-    }),
-    as.character(seq_len(nrow(alpha_rows)))
-  )
-  
-  # kdeag rows
   kdeag_rows <- data |>
     dplyr::filter(VarName == "kdeag") |>
-    select(VarName, Waarde, SubCompart, Species)
+    dplyr::select(VarName, Waarde, SubCompart, Species)
+  kdeag_list <- make_subcompart_list(kdeag_rows, "kdeag")
   
-  kdeag_list <- setNames(
-    lapply(seq_len(nrow(kdeag_rows)), function(i) {
-      list(
-        SubCompart = kdeag_rows$SubCompart[i],
-        Species    = kdeag_rows$Species[i],
-        kdeag       = kdeag_rows$Waarde[i]
-      )
-    }),
-    as.character(seq_len(nrow(kdeag_rows)))
-  )
-  
-  # kdis rows
   kdis_rows <- data |>
     dplyr::filter(VarName == "kdis") |>
-    select(VarName, Waarde, SubCompart, Species)
+    dplyr::select(VarName, Waarde, SubCompart, Species)
+  kdis_list <- make_subcompart_list(kdis_rows, "kdis")
   
-  # Force scientific notation
-  kdis_numeric <- kdis_rows$Waarde
-  kdis_numeric_short <- as.numeric(format(kdis_numeric, scientific = TRUE))
-  kdis_rows$Waarde <- kdis_numeric_short
-  
-  kdis_list <- setNames(
-    lapply(seq_len(nrow(kdis_rows)), function(i) {
-      list(
-        SubCompart = kdis_rows$SubCompart[i],
-        Species    = kdis_rows$Species[i],
-        kdis       = kdis_rows$Waarde[i]
-      )
-    }),
-    as.character(seq_len(nrow(kdis_rows)))
-  )
-  
-  # kfrag rows
   kfrag_rows <- data |>
     dplyr::filter(VarName == "kfrag") |>
-    select(VarName, Waarde, SubCompart, Species)
+    dplyr::select(VarName, Waarde, SubCompart, Species)
+  kfrag_list <- make_subcompart_list(kfrag_rows, "kfrag")
   
-  kfrag_list <- setNames(
-    lapply(seq_len(nrow(kfrag_rows)), function(i) {
-      list(
-        SubCompart = kfrag_rows$SubCompart[i],
-        Species    = kfrag_rows$Species[i],
-        kfrag       = kfrag_rows$Waarde[i]
-      )
-    }),
-    as.character(seq_len(nrow(kfrag_rows)))
-  )
-  
-  # kdeg rows
   kdeg_rows <- data |>
     dplyr::filter(VarName == "kdeg")
   
   if (all(is.na(kdeg_rows$SubCompart))) {
-    kdeg_list <- setNames(
-      lapply(seq_len(nrow(kdeg_rows)), function(i) {
-        list(
-          Compartment = kdeg_rows$Compartment[i],
-          kdeg        = kdeg_rows$Waarde[i]
-        )
-      }),
-      as.character(seq_len(nrow(kdeg_rows)))
-    )
+    kdeg_list <- make_compart_list(kdeg_rows, "kdeg")
   } else {
-    kdeg_list <- setNames(
-      lapply(seq_len(nrow(kdeg_rows)), function(i) {
-        list(
-          SubCompart = kdeg_rows$SubCompart[i],
-          Species    = kdeg_rows$Species[i],
-          kdeg        = kdeg_rows$Waarde[i]
-        )
-      }),
-      as.character(seq_len(nrow(kdeg_rows)))
-    )
+    kdeg_rows_sc <- kdeg_rows |>
+      dplyr::select(VarName, Waarde, SubCompart, Species)
+    kdeg_list <- make_subcompart_list(kdeg_rows_sc, "kdeg")
   }
   
-  # EF rows
   EF_rows <- data |>
     dplyr::filter(VarName == "EF")
+  EF_list <- make_compart_list(EF_rows, "EF")
   
-  EF_list <- setNames(
-    lapply(seq_len(nrow(EF_rows)), function(i) {
-      list(
-        Compartment = EF_rows$Compartment[i],
-        EF          = EF_rows$Waarde[i]
-      )
-    }),
-    as.character(seq_len(nrow(EF_rows)))
-  )
-  
-  # Replace all NULL values with NA_real_
   default_list <- lapply(default_list, function(x) {
     if (is.null(x)) NA_real_ else x
   })
   
   default_variables <- names(default_list)
-  
-  # Set default values for relevant variables
+
   for (var in default_variables) {
-    if (!var %in% colnames(substance_row) || 
-        all(is.na(substance_row[[var]]))) {
+    in_substance <- var %in% colnames(substance_row)
+    substance_has_value <- in_substance && !all(is.na(substance_row[[var]]))
+    
+    in_data <- var %in% data$VarName
+    data_rows <- dplyr::filter(data, VarName == var)
+    data_has_value <- in_data && nrow(data_rows) > 0 && !all(is.na(data_rows$Waarde))
+    
+    message_var <- NULL
+    
+    if (!substance_has_value && !data_has_value) {
+      if (!inherits(default_list[[var]], "list")) {
+        substance_row[[var]] <- default_list[[var]]
+        message_var <- default_list[[var]]
+      } else {
+        if (var == "kdis") {
+          kdis_list   <- default_list[[var]]
+          message_var <- list_value_from_default(kdis_list, "kdis")
+        } else if (var == "kdeg") {
+          kdeg_list   <- default_list[[var]]
+          message_var <- list_value_from_default(kdeg_list, "kdeg")
+        } else if (var == "kdeag") {
+          kdeag_list  <- default_list[[var]]
+          message_var <- list_value_from_default(kdeag_list, "kdeag")
+        } else if (var == "Kssdr") {
+          Kssdr_list  <- default_list[[var]]
+          message_var <- list_value_from_default(Kssdr_list, "Kssdr")
+        } else if (var == "kfrag") {
+          kfrag_list  <- default_list[[var]]
+          message_var <- list_value_from_default(kfrag_list, "kfrag")
+        } else if (var == "EF") {
+          EF_list     <- default_list[[var]]
+          message_var <- list_value_from_default(EF_list, "EF")
+        } else if (var == "alpha") {
+          alpha_list  <- default_list[[var]]
+          message_var <- list_value_from_default(alpha_list, "alpha")
+        }
+      }
       
-      substance_row[[var]] <- default_list[[var]]
+    } else if (!substance_has_value && data_has_value) {
+      if (!inherits(default_list[[var]], "list")) {
+        substance_row[[var]] <- data_rows$Waarde[1]
+        message_var <- data_rows$Waarde[1]
+      }
+    }
+    
+    if (!is.null(message_var)) {
+      message(
+        paste0(
+          "initWorld: For ",
+          substance_row$Substance,
+          " ",
+          var,
+          " is missing, to continue setting ",
+          var,
+          " to ",
+          as.character(message_var)
+        )
+      )
     }
   }
+
   
-  # 3. Build substance list
   substance_list <- list(
-    name       = substance_row$Substance,
-    SBmode     = "Particulate",
-    ChemClass  = substance_row$ChemClass,
-    pKa        = substance_row$pKa,
-    MW         = substance_row$MW,
-    Tm         = substance_row$Tm,
-    Pvap25     = substance_row$Pvap25,
-    Sol25      = substance_row$Sol25,
-    Kaw25      = substance_row$Kaw25,
-    Kow        = substance_row$Kow,
-    Ksw        = substance_row$Ksw,
-    Kp.col     = substance_row$Kp.col,
-    Kp.susp    = substance_row$Kp.susp,
-    Kp.sed     = substance_row$Kp.sed,
-    Kp.soil    = substance_row$Kp.soil,
-    #RadS       = substance_row$RadS,
-    RhoS       = substance_row$RhoS,
-    `hamakerSP.w` = substance_row$hamakerSP.w,
-    Koc        = substance_row$Koc,
-    KocAlt     = substance_row$KocAlt,
-    MinSettVel = substance_row$MinSettVel,
-    DegApproach= substance_row$DegApproach,
-    Kssdr      = substance_row$Kssdr,
-    Shortest_side    = format(substance_row$Shortest_side, scientific = TRUE),
+    name              = substance_row$Substance,
+    SBmode            = "Particulate",
+    ChemClass         = substance_row$ChemClass,
+    pKa               = substance_row$pKa,
+    MW                = substance_row$MW,
+    Tm                = substance_row$Tm,
+    Pvap25            = substance_row$Pvap25,
+    Sol25             = substance_row$Sol25,
+    Kaw25             = substance_row$Kaw25,
+    Kow               = substance_row$Kow,
+    Ksw               = substance_row$Ksw,
+    Kp.col            = substance_row$Kp.col,
+    Kp.susp           = substance_row$Kp.susp,
+    Kp.sed            = substance_row$Kp.sed,
+    Kp.soil           = substance_row$Kp.soil,
+    RhoS              = substance_row$RhoS,
+    `hamakerSP.w`     = substance_row$hamakerSP.w,
+    Koc               = substance_row$Koc,
+    KocAlt            = substance_row$KocAlt,
+    MinSettVel        = substance_row$MinSettVel,
+    DegApproach       = substance_row$DegApproach,
+    Kssdr             = substance_row$Kssdr,
+    Shortest_side     = format(substance_row$Shortest_side, scientific = TRUE),
     Intermediate_side = substance_row$Intermediate_side,
     Longest_side      = substance_row$Longest_side,
-    Shape      = substance_row$Shape,
-    VelInput   = substance_row$VelInput,
-    alpha      = alpha_list,
-    kdeag      = kdeag_list,
-    kdis       = kdis_list,
-    kfrag      = kfrag_list,
-    kdeg       = kdeg_list,
-    EF         = EF_list
+    Shape             = substance_row$Shape,
+    VelInput          = substance_row$VelInput,
+    alpha             = alpha_list,
+    kdeag             = kdeag_list,
+    kdis              = kdis_list,
+    kfrag             = kfrag_list,
+    kdeg              = kdeg_list,
+    EF                = EF_list
   )
-  
-  # # Choose an entry whose kdis unexpectedly becomes 0
-  # i <- 28  # Replace with the relevant entry number
-  # 
-  # entry <- out$Substance$kdis[[i]]
-  # 
-  # cat("\n--- Original entry ---\n")
-  # dput(entry)
-  # str(entry$kdis)
-  # 
-  # cat("\n--- JSON for this entry only ---\n")
-  # entry_json <- jsonlite::toJSON(
-  #   entry,
-  #   auto_unbox = TRUE,
-  #   pretty = TRUE,
-  #   na = "null",
-  #   digits = NA
-  # )
-  # cat(entry_json, "\n")
   
   out <- list(
     CONST     = list(BACTtest = bact_test_value),
@@ -205,31 +195,22 @@ particulate_substance_to_json <- function(data,
   
   out$Substance$Shortest_side <- as.numeric(out$Substance$Shortest_side)
   
-  #cat("\n--- Full JSON read back into R ---\n")
-  json_str <- jsonlite::toJSON(
+  jsonlite::toJSON(
     out,
     auto_unbox = TRUE,
-    pretty = TRUE,
-    na = "null",
-    digits = NA
+    pretty     = TRUE,
+    na         = "null",
+    digits     = NA
   )
-  # 
-  cat(json_str)
-  # 
-  # cat(jsonlite::toJSON(out, auto_unbox = TRUE, pretty = TRUE, na = "null", digits = NA))
-  # 
-  # jsonlite::toJSON(out, auto_unbox = TRUE, pretty = TRUE, na = "null", digits = NA)
-  
-  return(json_str)
 }
 
-molecular_substance_to_json <- function(data,
-                                        default_list = list(),
-                                        bact_test_value = 40000
-                                        ) {
+molecular_substance_to_json <- function(
+    data,
+    default_list = list(),
+    bact_test_value = 40000
+) {
   bact_test_value <- as.numeric(bact_test_value)
   
-  # 1. Basisrij voor de stof
   substance_row <- data |>
     dplyr::filter(is.na(VarName)) |>
     dplyr::slice(1)
@@ -239,65 +220,53 @@ molecular_substance_to_json <- function(data,
   
   kdeg_rows$Waarde <- as.numeric(kdeg_rows$Waarde)
   
-  kdeg_numeric <- kdeg_rows$Waarde
+  kdeg_numeric       <- kdeg_rows$Waarde
   kdeg_numeric_short <- as.numeric(format(kdeg_numeric, scientific = TRUE))
-    kdeg_rows$Waarde <- kdeg_numeric_short
+  kdeg_rows$Waarde   <- kdeg_numeric_short
   
-  kdeg_list <- setNames(
-    lapply(seq_len(nrow(kdeg_rows)), function(i) {
-      list(
-        Compartment = kdeg_rows$Compartment[i],
-        kdeg        = kdeg_rows$Waarde[i]
-      )
-    }),
-    as.character(seq_len(nrow(kdeg_rows)))
-  )
+  kdeg_list <- make_compart_list(kdeg_rows, "kdeg")
   
-  # Replace all NULL values with NA_real_
   default_list <- lapply(default_list, function(x) {
     if (is.null(x)) NA_real_ else x
   })
   
   default_variables <- names(default_list)
   
-  # Set default values for relevant variables
   for (var in default_variables) {
-    if (!var %in% colnames(substance_row) || 
+    if (!var %in% colnames(substance_row) ||
         all(is.na(substance_row[[var]]))) {
-      
       substance_row[[var]] <- default_list[[var]]
     }
   }
   
-  # 4. Bouw Substance-lijst: zelfde velden als in je werkende JSON
   substance_list <- list(
-    name       = substance_row$Substance,
-    SBmode     = "Molecular",
-    ChemClass  = substance_row$ChemClass,
-    pKa        = substance_row$pKa,
-    MW         = substance_row$MW,
-    Tm         = substance_row$Tm,
-    Pvap25     = substance_row$Pvap25,
-    Sol25      = substance_row$Sol25,
-    Kaw25      = substance_row$Kaw25,
-    Kow        = substance_row$Kow,
-    Ksw        = substance_row$Ksw,
-    Kp.col     = substance_row$Kp.col,
-    Kp.susp    = substance_row$Kp.susp,
-    Kp.sed     = substance_row$Kp.sed,
-    Kp.soil    = substance_row$Kp.soil,
-    RadS       = substance_row$RadS,
-    RhoS       = substance_row$RhoS,
-    `hamakerSP.w` = substance_row$hamakerSP.w,
-    Koc        = substance_row$Koc,
-    KocAlt     = substance_row$KocAlt,
-    kdis       = substance_row$kdis,
-    Kssdr      = substance_row$Kssdr,
-    DragMethod = substance_row$DragMethod,
-    Test       = substance_row$Test,
+    name                               = substance_row$Substance,
+    SBmode                             = "Molecular",
+    ChemClass                          = substance_row$ChemClass,
+    pKa                                = substance_row$pKa,
+    MW                                 = substance_row$MW,
+    Tm                                 = substance_row$Tm,
+    Pvap25                             = substance_row$Pvap25,
+    Sol25                              = substance_row$Sol25,
+    Kaw25                              = substance_row$Kaw25,
+    Kow                                = substance_row$Kow,
+    Ksw                                = substance_row$Ksw,
+    Kp.col                             = substance_row$Kp.col,
+    Kp.susp                            = substance_row$Kp.susp,
+    Kp.sed                             = substance_row$Kp.sed,
+    Kp.soil                            = substance_row$Kp.soil,
+    RadS                               = substance_row$RadS,
+    RhoS                               = substance_row$RhoS,
+    `hamakerSP.w`                      = substance_row$hamakerSP.w,
+    Koc                                = substance_row$Koc,
+    KocAlt                             = substance_row$KocAlt,
+    kdis                               = substance_row$kdis,
+    Kssdr                              = substance_row$Kssdr,
+    DragMethod                         = substance_row$DragMethod,
+    Test                               = substance_row$Test,
     Regional_and_Continental_deepocean = substance_row$Regional_and_Continental_deepocean,
-    Remove_global = substance_row$Remove_global,
-    kdeg       = kdeg_list
+    Remove_global                      = substance_row$Remove_global,
+    kdeg                               = kdeg_list
   )
   
   out <- list(
@@ -309,10 +278,10 @@ molecular_substance_to_json <- function(data,
 }
 
 csv_to_json <- function(
-    substance_name  = "default substance",
-    data_path       = "data",
-    type            = "molecule", # Options are: molecule, particle or microplastic
-    default_list    = list()
+    substance_name = "default substance",
+    data_path      = "data",
+    type           = "molecule",
+    default_list   = list()
 ) {
   substance_csvs <- grep("Substance.*\\.csv$", list.files(data_path), value = TRUE)
   
@@ -320,45 +289,34 @@ csv_to_json <- function(
   
   for (file in substance_csvs) {
     substance_data <- read.csv(file.path(data_path, file)) |>
-      filter(Substance == substance_name)
+      dplyr::filter(Substance == substance_name)
     
-    data <- bind_rows(data, substance_data)
+    data <- dplyr::bind_rows(data, substance_data)
   }
   
   if (nrow(data) == 0) {
     stop("No data found for substance_name = ", substance_name)
   }
-
-  bact_test_value = read.csv(file.path(data_path, "CONSTANTS.csv")) |>
-    filter(VarName == "BACTtest") |>
-    pull(Waarde)
   
-  # Make json string  
-  if(type == "molecule"){
-    json_str <- molecular_substance_to_json(data, default_list)
-  } else if(type == "particle"){
-    json_str <- particulate_substance_to_json(data, default_list)
-  } 
+  bact_test_value <- read.csv(file.path(data_path, "CONSTANTS.csv")) |>
+    dplyr::filter(VarName == "BACTtest") |>
+    dplyr::pull(Waarde)
   
-  # else if(type == "microplastic"){
-  #   json_str <- nanoparticle_substance_to_json(data, bact_test_value = bact_test_value)
-  # }
-  # 
-  # map voor output
+  if (type == "molecule") {
+    json_str <- molecular_substance_to_json(data, default_list, bact_test_value)
+  } else if (type == "particle") {
+    json_str <- particulate_substance_to_json(data, default_list, bact_test_value)
+  }
+  
   out_dir <- file.path(data_path, "custom_jsons")
   
   if (!dir.exists(out_dir)) {
     dir.create(out_dir, recursive = TRUE)
   }
-
-  file_out  <- file.path(out_dir, paste0("substance_data_", substance_name, ".json"))
+  
+  file_out <- file.path(out_dir, paste0("substance_data_", substance_name, ".json"))
   
   writeLines(json_str, file_out)
   
   invisible(json_str)
 }
-
-# # Aanroep:
-# csv_to_json(substance_name  = "microplastic", 
-#             data_path = "data", 
-#             type = "particle" ) 
